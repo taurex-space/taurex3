@@ -1,0 +1,18 @@
+Global:
+  xsec_path: ./opacities
+Temperature:
+  profile_type: isothermal
+  T: 1500
+Pressure:
+  profile_type: simple
+  nlayers: 12
+Chemistry:
+  chemistry_type: taurex
+  H2O:
+    gas_type: constant
+    mix_ratio: 1e-3
+Model:
+  model_type: emission
+  Absorption: {}
+Observation:
+  observed_spectrum: ./emission.dat

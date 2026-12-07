@@ -1,9 +1,15 @@
-"""Fit one shared physical parameter to independent transit and eclipse spectra.
+r"""Fit one shared physical parameter to independent transit and eclipse spectra.
 
-Run from the repository root with two TauREx YAML files and their observation
-and opacity data in place. For example, with isothermal models in both files::
+Run with two TauREx YAML files and their observation and opacity data in
+place. For example, from the repository root::
 
-    python examples/library/joint_retrieval.py transit.yaml eclipse.yaml T 800 2400
+    python examples/library/joint_retrieval.py \
+        examples/library/joint_retrieval/transmission.yaml \
+        examples/library/joint_retrieval/emission.yaml T 800 2400
+
+The example YAML files refer to ``./opacities``, ``./transmission.dat``, and
+``./emission.dat`` relative to the working directory. Supply these data or
+edit the paths before running the example.
 
 Use ``model_type: transmission`` in the transit file and
 ``model_type: emission`` in the eclipse file. Both files need their own

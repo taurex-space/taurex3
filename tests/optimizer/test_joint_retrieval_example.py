@@ -1,7 +1,11 @@
 """Regression test for the standalone joint retrieval example."""
 
 import json
+import os
+import pickle  # noqa: S403
+import subprocess  # noqa: S404
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -95,3 +99,64 @@ def test_joint_retrieval_on_distinct_observation_grids(tmp_path, monkeypatch, ca
     mean = float(capsys.readouterr().out.strip().removeprefix("Posterior mean of T: "))
     # Allow sampling error below one quarter of the joint posterior width.
     assert mean == pytest.approx(1500, abs=5)
+
+
+def test_joint_retrieval_with_example_configurations(tmp_path):
+    """Run the CLI with both shipped YAML files and local synthetic data."""
+    root = Path(__file__).resolve().parents[2]
+    script = root / "examples/library/joint_retrieval.py"
+    configs = script.with_suffix("")
+
+    opacity_dir = tmp_path / "opacities"
+    opacity_dir.mkdir()
+    temperatures = np.array([1000.0, 2000.0])
+    pressures = np.logspace(-5, 6, 12)
+    wavenumbers = np.linspace(3000, 8000, 101)
+    with (opacity_dir / "H2O_test.pickle").open("wb") as stream:
+        pickle.dump(
+            {
+                "t": temperatures,
+                "p": pressures,
+                "wno": wavenumbers,
+                "xsecarr": np.full(
+                    (pressures.size, temperatures.size, wavenumbers.size), 1e-23
+                ),
+            },
+            stream,
+        )
+
+    for geometry, wavelengths in (
+        ("transmission", [1.4, 1.6, 1.8]),
+        ("emission", [2.4, 2.6, 2.8, 3.0]),
+    ):
+        np.savetxt(
+            tmp_path / f"{geometry}.dat",
+            np.column_stack(
+                (wavelengths, np.zeros(len(wavelengths)), np.ones(len(wavelengths)))
+            ),
+        )
+
+    result = subprocess.run(  # noqa: S603
+        [
+            sys.executable,
+            str(script),
+            str(configs / "transmission.yaml"),
+            str(configs / "emission.yaml"),
+            "T",
+            "1300",
+            "1700",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(root / "src")},
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    prefix = "Posterior mean of T: "
+    (summary,) = [
+        line for line in result.stdout.splitlines() if line.startswith(prefix)
+    ]
+    posterior = float(summary.removeprefix(prefix))
+    assert 1300 < posterior < 1700
