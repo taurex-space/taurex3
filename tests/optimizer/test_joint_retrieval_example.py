@@ -155,8 +155,8 @@ def test_joint_retrieval_with_example_configurations(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     prefix = "Posterior mean of T: "
-    (summary,) = [
+    (summary,) = (
         line for line in result.stdout.splitlines() if line.startswith(prefix)
-    ]
+    )
     posterior = float(summary.removeprefix(prefix))
     assert 1300 < posterior < 1700
