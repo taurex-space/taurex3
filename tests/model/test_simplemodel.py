@@ -1,5 +1,7 @@
 """Tests for the one-dimensional forward model."""
 
+from unittest.mock import Mock
+
 import astropy.units as u
 import numpy as np
 import pytest
@@ -61,3 +63,26 @@ def test_normalize_model_wngrid_converts_wavelength_quantity(model):
 def test_normalize_model_wngrid_preserves_none(model):
     """An omitted model grid continues to select the native grid."""
     assert model._normalize_wngrid(None) is None
+
+
+@pytest.mark.parametrize("on_demand", [False, True])
+def test_model_prepares_contributions_for_external_path_integrals(on_demand):
+    """External models can consume prepared contributions in path_integral."""
+    wngrid = np.array([1000.0, 1001.0])
+    contribution = Mock()
+    model = Mock(
+        built=True,
+        nativeWavenumberGrid=wngrid,
+        contribution_list=[contribution],
+        _prepare_contributions_on_demand=on_demand,
+    )
+    model._normalize_wngrid.return_value = None
+
+    def path_integral(grid, return_contrib):
+        assert contribution.prepare.called is (not on_demand)
+        if not on_demand:
+            contribution.prepare.assert_called_once_with(model, grid)
+        return wngrid, wngrid
+
+    model.path_integral.side_effect = path_integral
+    OneDForwardModel.model(model)

@@ -92,6 +92,8 @@ except ImportError:
 class EmissionModel(OneDForwardModel):
     """A forward model for eclipses."""
 
+    _prepare_contributions_on_demand = True
+
     def __init__(
         self,
         planet: t.Optional[Planet] = None,

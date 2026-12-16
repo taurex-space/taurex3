@@ -42,6 +42,9 @@ class SimpleForwardModel(ForwardModel):
 
     WARN = True
 
+    # Subclasses that prepare contributions in path_integral can opt in.
+    _prepare_contributions_on_demand = False
+
     def __init__(
         self,
         name: str,
@@ -528,7 +531,10 @@ class SimpleForwardModel(ForwardModel):
         # Initialize star
         self._star.initialize(native_grid)
 
-        # Compute path integral (contributions prepared on-demand inside)
+        if not self._prepare_contributions_on_demand:
+            for contrib in self.contribution_list:
+                contrib.prepare(self, native_grid)
+
         absorp, tau = self.path_integral(native_grid, False)
 
         return native_grid, absorp, tau, None
@@ -587,6 +593,8 @@ class SimpleForwardModel(ForwardModel):
 
         for contrib in full_contrib_list:
             self.contribution_list = [contrib]
+            if not self._prepare_contributions_on_demand:
+                contrib.prepare(self, native_grid)
             absorp, tau = self.path_integral(native_grid, False)
             all_contrib_dict[contrib.name] = (absorp, tau, None)
             # Ensure cleanup after each contribution
