@@ -24,6 +24,8 @@ else:
 class TransmissionModel(OneDForwardModel):
     """A forward model for transits."""
 
+    _prepare_contributions_on_demand = True
+
     def __init__(
         self,
         planet: t.Optional[Planet] = None,
