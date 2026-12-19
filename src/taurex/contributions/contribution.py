@@ -411,6 +411,15 @@ class Contribution(Fittable, Logger, Writeable, Citable):
         """
         pass
 
+    def prepare_components(self, model, wngrid):
+        yield from self.prepare_each(model, wngrid)
+
+    def removable_components(self, model):
+        return []
+
+    def prepare_without(self, model, wngrid, name):
+        raise NotImplementedError
+
     @property
     def sigma(self) -> npt.NDArray[np.float64]:
         """(Effective) Cross-section for contribution."""

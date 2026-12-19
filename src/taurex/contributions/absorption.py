@@ -234,6 +234,8 @@ class AbsorptionContribution(Contribution):
         model: ForwardModel,
         wngrid: npt.NDArray[np.float64],
         _out: t.Optional[npt.NDArray[np.float64]] = None,
+        accumulate: bool = True,       
+        exclude: t.Optional[str] = None,
     ) -> t.Generator[t.Tuple[str, npt.NDArray[np.float64]], None, None]:
         """Prepare each component opacity.
 
@@ -293,6 +295,13 @@ class AbsorptionContribution(Contribution):
                     sigma_xsec = np.zeros(
                         shape=(self._nlayers, self._ngrid), dtype=dtype
                     )
+
+            elif not accumulate:
+                sigma_xsec.fill(0.0)
+
+            if gas == exclude:
+                self.sigma_xsec = sigma_xsec
+                continue
 
             for idx_layer, tp in enumerate(
                 zip(model.temperatureProfile, model.pressureProfile, strict=True)
@@ -356,10 +365,21 @@ class AbsorptionContribution(Contribution):
         """
         raise NotImplementedError
 
+    def prepare_components(self, model, wngrid):
+        yield from self.prepare_each(model, wngrid, accumulate=False)
+
+    def removable_components(self, model):
+        return list(model.chemistry.activeGases)
+
+    def prepare_without(self, model, wngrid, name):
+        for _ in self.prepare_each(model, wngrid, exclude=name):
+            pass
+
     @property
     def sigma(self) -> npt.NDArray[np.float64]:
         """Return effective cross-sections."""
         return self.sigma_xsec
+    
 
     @classmethod
     def input_keywords(cls) -> t.Tuple[str]:

@@ -645,7 +645,7 @@ class SimpleForwardModel(ForwardModel):
             contrib_name = contrib.name
             contrib_res_list = []
 
-            for name, __ in contrib.prepare_each(self, native_grid):
+            for name, __ in contrib.prepare_components(self, native_grid):
                 self.info("\t%s---%s contribtuion", contrib_name, name)
                 absorp, tau = self.path_integral(native_grid, False)
                 contrib_res_list.append((name, absorp, tau, None))
@@ -657,6 +657,37 @@ class SimpleForwardModel(ForwardModel):
 
         self.contribution_list = full_contrib_list
         return native_grid, result_dict
+
+    def model_removed_contrib(self, wngrid=None, cutoff_grid=True):
+        wngrid = self._normalize_wngrid(wngrid)
+        native_grid = self.nativeWavenumberGrid
+        if wngrid is not None and cutoff_grid:
+            native_grid = clip_native_to_wngrid(native_grid, wngrid)
+        self.initialize_profiles()
+        self._star.initialize(native_grid)
+
+        full_contrib_list = self.contribution_list
+        try:
+            for contrib in full_contrib_list:
+                others = [c for c in full_contrib_list if c is not contrib]
+
+                # whole contribution removed (CIA, Mie, clouds...)
+                self.contribution_list = others
+                absorp, tau = self.path_integral(native_grid, False)
+                yield contrib.name, None, native_grid, absorp, tau
+                del absorp, tau
+
+                # one gas removed
+                self.contribution_list = [contrib, *others]
+                for name in contrib.removable_components(self):
+                    contrib.prepare_without(self, native_grid, name)
+                    absorp, tau = self.path_integral(native_grid, False)
+                    yield contrib.name, name, native_grid, absorp, tau
+                    del absorp, tau
+        finally:
+            self.contribution_list = full_contrib_list
+            for contrib in full_contrib_list:
+                contrib.sigma_xsec = None
 
     def compute_error(
         self,

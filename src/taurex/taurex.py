@@ -1,6 +1,9 @@
 """The main taurex program."""
 
 
+from taurex.cache.globalcache import GlobalCache
+
+
 def parse_keywords(keywords):
     """Parse keywords to display available components."""
     import tabulate
@@ -785,6 +788,7 @@ def main():  # noqa: C901
                     model,
                     output_size=output_size - 3,
                 )
+                spectrum["contribution_output_mode"] = GlobalCache()["contribution_output_mode"] or "single"
             except Exception:  # noqa: S110
                 pass
 

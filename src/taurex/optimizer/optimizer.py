@@ -1003,6 +1003,9 @@ class Optimizer(Logger, Citable):
                         self._model,
                         output_size=output_size - 3,
                     )
+                    sol_values["Spectra"]["contribution_output_mode"] = (
+                        GlobalCache()["contribution_output_mode"] or "single"
+                    )
                 except Exception as e:
                     self.warning(
                         "Not bothering to store contributions " "since its broken"

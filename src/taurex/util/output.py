@@ -7,7 +7,6 @@ import numpy as np
 
 from taurex import OutputSize
 
-
 def store_taurex_results(
     output,
     model,
@@ -315,9 +314,31 @@ def plot_spectrum(spectrum, arg_output, observed=None):
     plt.legend(loc="upper left")
     plt.savefig(os.path.join(arg_output), dpi=1000)
 
+def _store_removed_contributions(binner, model, output_size):
+    grid_keys = [f"{k}_{g}" for k in ("native", "binned")
+                for g in ("wngrid", "wnwidth", "wlgrid", "wlwidth")]
+    out = {}
+    wngrid = getattr(model, "_last_wngrid", None)
+    for cname, comp, grid, flux, tau in model.model_removed_contrib(wngrid=wngrid):
+        spec = binner.generate_spectrum_output(
+            (grid, flux, tau, None), output_size=output_size)
+        for key in grid_keys:
+            spec.pop(key, None)
+        if comp is None:
+            out[cname] = spec
+        else:
+            out[cname][comp] = spec
+    return out
 
 def store_contributions(binner, model, output_size=OutputSize.heavy):  # noqa: C901
     """Store contributions."""
+    from taurex.cache import GlobalCache
+    mode = GlobalCache()["contribution_ooutput_mode"] or "single"
+    if mode == "removed":
+        return _store_removed_contributions(binner, model, output_size)
+    if mode != "single":
+        raise ValueError(f"Unknown contribution_output_mode {mode}")
+
     contribution_dict = {}
 
     # Model one contribution at a time. Modelling every contribution and
