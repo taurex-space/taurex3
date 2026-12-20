@@ -333,7 +333,7 @@ def _store_removed_contributions(binner, model, output_size):
 def store_contributions(binner, model, output_size=OutputSize.heavy):  # noqa: C901
     """Store contributions."""
     from taurex.cache import GlobalCache
-    mode = GlobalCache()["contribution_ooutput_mode"] or "single"
+    mode = GlobalCache()["contribution_output_mode"] or "single"
     if mode == "removed":
         return _store_removed_contributions(binner, model, output_size)
     if mode != "single":
