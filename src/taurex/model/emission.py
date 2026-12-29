@@ -531,7 +531,7 @@ class EmissionModel(OneDForwardModel):
                 del contrib.sigma_xsec
                 contrib.sigma_xsec = None
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     @property
     def usingKTables(self) -> bool:  # noqa: N802
@@ -690,7 +690,7 @@ class EmissionModel(OneDForwardModel):
                 del contrib.sigma_xsec
                 contrib.sigma_xsec = None
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     def path_integral(
         self, wngrid: npt.NDArray[np.float64], return_contrib: bool
