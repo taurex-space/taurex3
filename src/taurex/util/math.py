@@ -76,6 +76,12 @@ def interp_exp_and_lin_numpy(
         pressure < pressure_max
 
     """
+    low = interp_lin_numpy(x11, x21, pressure, pressure_min, pressure_max)
+    high = interp_lin_numpy(x12, x22, pressure, pressure_min, pressure_max)
+    if np.any((low <= 0) | (high <= 0)):
+        return interp_exp_numpy(
+            low, high, temperature, temperature_min, temperature_max
+        )
     return (
         (x11 * (pressure_max - pressure_min) - (pressure - pressure_min) * (x11 - x21))
         * np.exp(
@@ -131,12 +137,18 @@ def interp_exp_numpy(
         Interpolated array.
 
     """
-    return x11 * np.exp(
+    # A zero opacity has no logarithm: fall back to linear interpolation there
+    positive = (x11 > 0) & (x12 > 0)
+    ratio = np.ones_like(x11, dtype=np.float64)
+    np.divide(x11, x12, out=ratio, where=positive)
+    exponential = x11 * np.exp(
         temperature_max
         * (-temperature + temperature_min)
-        * np.log(x11 / x12)
+        * np.log(ratio)
         / (temperature * (temperature_max - temperature_min))
     )
+    linear = interp_lin_numpy(x11, x12, temperature, temperature_min, temperature_max)
+    return np.where(positive, exponential, linear)
 
 
 def interp_lin_numpy(
