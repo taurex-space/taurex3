@@ -92,7 +92,10 @@ class SimpleCloudsContribution(Contribution):
             integration length
 
         """
-        tau[layer] += self.sigma_xsec[layer, :]
+        # The deck is opaque from its top downwards, so a path is blocked if the
+        # deepest layer it crosses lies in the deck.
+        if end_layer > start_layer:
+            tau[layer] += self.sigma_xsec[layer + start_layer, :]
 
     def prepare_each(
         self, model: OneDForwardModel, wngrid: npt.NDArray[np.float64]
