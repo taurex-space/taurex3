@@ -80,7 +80,9 @@ class TemperatureArray(TemperatureProfile):
         """Write temperature profile to output."""
         temperature = super().write(output)
 
-        temperature.write_scalar("tp_array", self._tp_profile)
+        temperature.write_array("tp_array", self._tp_profile)
+        if self._p_profile is not None:
+            temperature.write_array("p_points", self._p_profile)
 
         return temperature
 

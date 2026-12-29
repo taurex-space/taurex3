@@ -74,6 +74,11 @@ class ArrayPressureProfile(PressureProfile):
     def write(self, output: OutputGroup) -> OutputGroup:
         """Write pressure profile to output."""
         pressure = super().write(output)
+        pressure.write_array(
+            "array",
+            self.pressure_profile if self.is_central else self.pressure_profile_levels,
+        )
+        pressure.write_scalar("is_central", self.is_central)
 
         return pressure
 
