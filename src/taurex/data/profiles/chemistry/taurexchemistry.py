@@ -310,9 +310,9 @@ class TaurexChemistry(AutoChemistry):
 
         total_mass = self.muProfile.sum() / AMU
 
-        h_mass_fraction = element_dict["H"].sum() * mass["H"] / total_mass
+        h_mass_fraction = np.sum(element_dict.get("H", 0.0)) * mass["H"] / total_mass
 
-        he_mass_fraction = element_dict["He"].sum() * mass["He"] / total_mass
+        he_mass_fraction = np.sum(element_dict.get("He", 0.0)) * mass["He"] / total_mass
 
         metallicity = 1 - h_mass_fraction - he_mass_fraction
 
