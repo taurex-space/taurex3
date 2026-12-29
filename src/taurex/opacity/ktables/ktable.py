@@ -53,6 +53,8 @@ class KTable(_Base):
                 (self.wavenumberGrid >= wngrid.min())
                 & (self.wavenumberGrid <= wngrid.max())
             )[0]
+            if wngrid_filter.size == 0:
+                return np.zeros((wngrid.shape[0], len(self.weights)))
         orig = self.compute_opacity(temperature, pressure, wngrid_filter).reshape(
             -1, len(self.weights)
         )

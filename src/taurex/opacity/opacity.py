@@ -121,6 +121,9 @@ class Opacity(Logger, Citable):
                 & (self.wavenumberGrid <= wngrid.max())
             )[0]
 
+            if wngrid_filter.size == 0:
+                return np.zeros(wngrid.shape[0])
+
         orig = self.compute_opacity(temperature, pressure, wngrid_filter)
 
         if wngrid is None:
