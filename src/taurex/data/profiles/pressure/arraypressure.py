@@ -41,14 +41,14 @@ class ArrayPressureProfile(PressureProfile):
         """
         array = convert_to_unit_value(array, u.Pa, default_unit=u.Pa)
         array = np.asarray(array, dtype=get_float_dtype())
-        super().__init__(self.__class__.__name__, array.shape[-1])
+        super().__init__(
+            self.__class__.__name__, array.shape[-1] - (0 if is_central else 1)
+        )
 
         self.is_central = is_central
 
-        if reverse:
-            self.pressure_profile = array[::-1]
-        else:
-            self.pressure_profile = array
+        self._array = array[::-1] if reverse else array
+        self.pressure_profile = self._array
 
     def compute_pressure_profile(self) -> None:
         """Sets up the pressure profile for the atmosphere model."""
@@ -60,7 +60,7 @@ class ArrayPressureProfile(PressureProfile):
                 logp - gradp / 2, logp[-1] + gradp[-1] / 2
             )
         else:
-            self.pressure_profile_levels = self.pressure_profile
+            self.pressure_profile_levels = self._array
 
             self.pressure_profile = self.pressure_profile_levels[:-1] * np.sqrt(
                 self.pressure_profile_levels[1:] / self.pressure_profile_levels[:-1]
