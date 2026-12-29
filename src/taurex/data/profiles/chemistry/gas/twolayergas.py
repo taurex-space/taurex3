@@ -198,7 +198,7 @@ class TwoLayerGas(Gas):
         param_p = f"{mol_name}_P"
         param_p_tex = f"{mol_tex}_P"
 
-        bounds = [1.0e-12, 0.1]
+        bounds = [1.0, 1e5]
         default_fit = False
 
         def read_p(self: "TwoLayerGas"):
@@ -266,7 +266,7 @@ class TwoLayerGas(Gas):
             np.log10(c_nodes[::-1]),
         )
 
-        wsize = nlayers * (smooth_window / 100.0)
+        wsize = int(nlayers * (smooth_window / 100.0))
 
         if wsize % 2 == 0:
             wsize += 1
@@ -277,7 +277,7 @@ class TwoLayerGas(Gas):
 
         self._mix_profile = chemprofile[::-1]
 
-        self._mix_profile[border:-border] = c_smooth[::-1]
+        self._mix_profile[border : nlayers - border] = c_smooth[::-1]
 
     def write(self, output: OutputGroup):
         """Write gas profile to output.
