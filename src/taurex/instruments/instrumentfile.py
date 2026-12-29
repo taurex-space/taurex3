@@ -54,7 +54,7 @@ class InstrumentFile(Instrument):
         except IndexError:
             from taurex.util import compute_bin_edges
 
-            self._wlwidths - compute_bin_edges(self._wlgrid)[-1]
+            self._wlwidths = compute_bin_edges(self._wlgrid)[-1]
 
         self.create_wn_widths()
 
