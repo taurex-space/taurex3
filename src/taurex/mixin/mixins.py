@@ -254,24 +254,16 @@ class MakeFreeMixin(ChemistryMixin):
         nlayers: int
             Number of layers, deprecated
         """
-        from taurex.util import get_molecular_weight
-
         if not self._run:
             return
-        self.show_old_gases = True
-        super().compute_mu_profile(nlayers)
-        self.show_old_gases = False
-        self._mu_profile = super().muProfile
-
-        for idx, g in enumerate(reversed(self.active_nonexist)):
-            self._mu_profile += (
-                get_molecular_weight(g.molecule) * self.activeGasMixProfile[-idx - 1]
-            )
-
-        for idx, g in enumerate(reversed(self.inactive_nonexist)):
-            self._mu_profile += (
-                get_molecular_weight(g.molecule) * self.inactiveGasMixProfile[-idx - 1]
-            )
+        self._mu_profile = np.zeros(nlayers)
+        for gases, profile in (
+            (self.activeGases, self.activeGasMixProfile),
+            (self.inactiveGases, self.inactiveGasMixProfile),
+        ):
+            if profile is not None:
+                for gas, mix in zip(gases, profile, strict=True):
+                    self._mu_profile += self.get_molecular_mass(gas) * mix
 
     def fitting_parameters(self) -> t.Dict[str, FittingType]:
         """Adds fitting parameters for injected gases.
