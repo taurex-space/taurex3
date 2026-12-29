@@ -126,7 +126,7 @@ class Rodgers2000(TemperatureProfile):
         atmosphere For a 4 layer atmosphere the fitting parameters generated
         are ``T_0``, ``T_1``, ``T_2`` and ``T_3``
         """
-        bounds = [1e5, 1e3]
+        bounds = [300, 2500]
         for idx, _ in enumerate(self.temperature_layers):
             point_num = idx + 1
             param_name = f"T_{point_num}"

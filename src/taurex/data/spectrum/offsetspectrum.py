@@ -217,7 +217,7 @@ class _OffsetSpectrumBase(BaseSpectrum):
                 write_escale,
                 "linear",
                 False,
-                bounds,
+                (0.1, 10.0),
             )
 
             def read_slope(self, index=index):
