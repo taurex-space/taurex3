@@ -31,7 +31,6 @@ class CIACache(Singleton):
         self.cia_dict: t.Dict[str, CIA] = {}
         self._cia_path = None
         self.log = Logger("CIACache")
-        self._done = False
 
     def set_cia_path(self, cia_path: str):
         """Set the path to search for CIA files.
@@ -66,8 +65,6 @@ class CIACache(Singleton):
         """
         if key in self.cia_dict:
             return self.cia_dict[key]
-        elif self._done:
-            raise KeyError(f"CIA pair {key} not found")
 
         # Try a load of the cia
         self.load_cia(pair_filter=[key])
@@ -76,7 +73,6 @@ class CIACache(Singleton):
             return self.cia_dict[key]
         else:
             # Otherwise throw an error
-            self._done = True
             self.log.error("CIA for pair %s could not be loaded", key)
             self.log.error(
                 "It could not be found in the local dictionary " " %s",
