@@ -103,8 +103,7 @@ class PolyChordOptimizer(Optimizer):
         datastd_mean = np.mean(datastd)
 
         settings = PolyChordSettings(ndim, 1)
-        settings.nlive = ndim * 25
-        settings.num_repeats = ndim * 5
+        settings.nlive = self.n_live_points
         settings.do_clustering = self.do_clustering
         settings.num_repeats = ndim
         settings.precision_criterion = self.evidence_tolerance
@@ -265,11 +264,13 @@ class PolyChordOptimizer(Optimizer):
 
         # opening cluster files (or global file if no clustering) and get MAP, mean, sigma for parameters
         if self.do_clustering:
-            for midx in range(num_clusters):
+            chains = [f"clusters/1-_{midx + 1}.txt" for midx in range(num_clusters)]
+        else:
+            chains = ["1-.txt"]
+        if chains:
+            for midx, chain in enumerate(chains):
                 # cycling through cluster files
-                data = np.loadtxt(
-                    os.path.join(self.dir_polychord, f"clusters/1-_{midx + 1}.txt")
-                )
+                data = np.loadtxt(os.path.join(self.dir_polychord, chain))
                 # find maximum likelihood index
                 mL_idx = np.where(data[:, 1] == np.min(data[:, 1]))
                 stats["modes"][midx]["maximum a posterior"] = {}

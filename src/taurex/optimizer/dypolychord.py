@@ -69,9 +69,8 @@ class DyPolyChordOptimizer(PolyChordOptimizer):
             # normalised grid to uniform prior
             cube = [0.0] * ndim
 
-            for idx, bounds in enumerate(self.fit_boundaries):
-                bound_min, bound_max = bounds
-                cube[idx] = (hypercube[idx] * (bound_max - bound_min)) + bound_min
+            for idx, prior in enumerate(self.fitting_priors):
+                cube[idx] = prior.sample(hypercube[idx])
             return cube
 
         likelihood = polychord_loglike
