@@ -23,7 +23,7 @@ ratio = 0.172
 [Temperature]
 profile_type = guillot
 T_irr = 1500
-kappa_ir = 0.02
+kappa_irr = 0.02
 kappa_v1 = 0.005
 kappa_v2 = 0.004
 alpha = 0.3

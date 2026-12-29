@@ -103,7 +103,7 @@ Keywords
 +--------------+--------------+---------------------------------------------+---------+
 | ``T_irr``    | :obj:`float` | Planet equilibrium temperature (K)          | 1500    |
 +--------------+--------------+---------------------------------------------+---------+
-| ``kappa_ir`` | :obj:`float` | mean infra-red opacity (m²/kg)              | 0.01    |
+| ``kappa_irr``| :obj:`float` | mean infra-red opacity (m²/kg)              | 0.01    |
 +--------------+--------------+---------------------------------------------+---------+
 | ``kappa_v1`` | :obj:`float` | mean optical opacity one (m²/kg)            | 0.005   |
 +--------------+--------------+---------------------------------------------+---------+
@@ -121,7 +121,7 @@ Fitting Parameters
 +--------------+--------------+---------------------------------------------+
 | ``T_irr``    | :obj:`float` | Planet equilibrium temperature (K)          |
 +--------------+--------------+---------------------------------------------+
-| ``kappa_ir`` | :obj:`float` | mean infra-red opacity (m²/kg)              |
+| ``kappa_irr``| :obj:`float` | mean infra-red opacity (m²/kg)              |
 +--------------+--------------+---------------------------------------------+
 | ``kappa_v1`` | :obj:`float` | mean optical opacity one (m²/kg)            |
 +--------------+--------------+---------------------------------------------+
@@ -139,7 +139,7 @@ Example Guillot profile::
     [Temperature]
     profile_type = guillot
     T_irr = 1500
-    kappa_ir = 0.01
+    kappa_irr = 0.01
     kappa_v1 = 0.002
     kappa_v2 = 0.003
     alpha = 0.3
