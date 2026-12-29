@@ -12,6 +12,7 @@ from taurex.mpi import allocate_as_shared
 from taurex.mpi import has_mpi
 from taurex.mpi import shared_rank
 from taurex.types import PathLike
+from taurex.util import glob_paths
 from taurex.util import sanitize_molecule_string
 
 from .interpolateopacity import InterpModeType
@@ -34,9 +35,8 @@ class PickleOpacity(InterpolatingOpacity):
         path = GlobalCache()["xsec_path"]
         if path is None:
             return []
-        path = pathlib.Path(path)
 
-        files = path.glob("*.pickle")
+        files = glob_paths(path, "*.pickle")
 
         discovery = []
 

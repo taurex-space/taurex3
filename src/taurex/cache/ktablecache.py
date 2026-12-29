@@ -30,7 +30,7 @@ class KTableCache(Singleton):
         self._default_interpolation = "linear"
         self._memory_mode = True
 
-    def set_ktable_path(self, opacity_path: str) -> None:
+    def set_ktable_path(self, opacity_path: t.Union[str, t.List[str]]) -> None:
         """Set the path(s) that will be searched for ktables.
 
         Opacities in this path must be of supported types:
@@ -54,10 +54,16 @@ class KTableCache(Singleton):
 
         GlobalCache()["ktable_path"] = opacity_path
 
-        if not os.path.isdir(opacity_path):
-            self.log.error("PATH: %s does not exist!!!", opacity_path)
-            raise NotADirectoryError
-        self.log.debug("Path set to %s", opacity_path)
+        paths = (
+            [opacity_path]
+            if isinstance(opacity_path, (str, os.PathLike))
+            else opacity_path
+        )
+        for p in paths:
+            if not os.path.isdir(p):
+                self.log.error("PATH: %s does not exist!!!", p)
+                raise NotADirectoryError
+            self.log.debug("Path set to %s", p)
 
     def __getitem__(self, key: str) -> KTable:
         """For a molecule return the relevant opacity.

@@ -8,6 +8,7 @@ import numpy.typing as npt
 
 from taurex.types import PathLike
 from taurex.types import get_float_dtype
+from taurex.util import glob_paths
 from taurex.util import sanitize_molecule_string
 
 from ..interpolateopacity import InterpModeType
@@ -30,9 +31,8 @@ class NemesisKTables(KTable, InterpolatingOpacity):
         path = GlobalCache()["ktable_path"]
         if path is None:
             return []
-        path = pathlib.Path(path)
 
-        files = path.glob("*.kta")
+        files = glob_paths(path, "*.kta")
 
         discovery = []
 
