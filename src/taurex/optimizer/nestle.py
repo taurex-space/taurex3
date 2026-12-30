@@ -123,6 +123,11 @@ class NestleOptimizer(Optimizer):
 
             return tuple(self.prior_transform(theta))
 
+        def nestle_loglike(theta):
+            """Invalid models give NaN, which nestle can never replace."""
+            loglike = self.log_likelihood(theta)
+            return loglike if np.isfinite(loglike) else -1e300
+
         ndim = len(self.fitting_parameters)
         self.warning("Beginning fit......")
         ndims = ndim  # two parameters
@@ -130,10 +135,10 @@ class NestleOptimizer(Optimizer):
         t0 = time.time()
 
         res = nestle.sample(
-            self.log_likelihood,
+            nestle_loglike,
             nestle_uniform_prior,
             ndims,
-            method="multi",
+            method=self._method,
             npoints=self.numLivePoints,
             dlogz=self.tolerance,
             callback=nestle.print_progress,
@@ -329,14 +334,14 @@ class NestleOptimizer(Optimizer):
         nestle_output["solution"]["covariance"] = cov
         nestle_output["solution"]["fitparams"] = {}
 
-        max_weight = weights.argmax()
+        best = result.logl.argmax()
 
         table_data = []
 
         for idx, param_name in enumerate(fit_param):
             param = {}
             param["mean"] = mean[idx]
-            param["sigma"] = cov[idx]
+            param["sigma"] = np.sqrt(cov[idx, idx])
             trace = samples[:, idx]
             q_16, q_50, q_84 = quantile_corner(
                 trace, [0.16, 0.5, 0.84], weights=np.asarray(weights)
@@ -345,7 +350,7 @@ class NestleOptimizer(Optimizer):
             param["sigma_m"] = q_50 - q_16
             param["sigma_p"] = q_84 - q_50
             param["trace"] = trace
-            param["map"] = trace[max_weight]
+            param["map"] = trace[best]
             table_data.append((param_name, q_50, q_50 - q_16))
 
             nestle_output["solution"]["fitparams"][param_name] = param

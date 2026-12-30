@@ -1,6 +1,5 @@
 """Base class for optimization/retrieval."""
 
-import math
 import typing as t
 from dataclasses import dataclass
 
@@ -459,17 +458,7 @@ class Optimizer(Logger, Citable):
             ( ``bound_min`` , ``bound_max`` )
 
         """
-        return [
-            (
-                c[-1]
-                if c[4] == "linear"
-                else (
-                    math.log10(c[-1][0]),
-                    math.log10(c[-1][1]),
-                )
-            )
-            for c in self.fitting_parameters
-        ]
+        return [c.boundaries for c in self.fitting_parameters]
 
     @property
     def fit_names(self) -> t.List[str]:

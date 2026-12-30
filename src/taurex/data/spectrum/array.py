@@ -5,6 +5,7 @@ import typing as t
 import numpy as np
 import numpy.typing as npt
 
+from taurex.binning import FluxBinner
 from taurex.util import wnwidth_to_wlwidth
 
 from .spectrum import BaseSpectrum
@@ -112,6 +113,12 @@ class ArraySpectrum(BaseSpectrum):
     def errorBar(self) -> npt.NDArray[np.float64]:  # noqa: N802
         """Error bars for the spectrum."""
         return self.rawData[:, 2]
+
+    def create_binner(self, **kwargs: t.Any) -> FluxBinner:
+        """Create a binner whose bins have the exact wavelength edges."""
+        upper = 10000 / (self.wavelengthGrid - self._bin_widths / 2)
+        lower = 10000 / (self.wavelengthGrid + self._bin_widths / 2)
+        return FluxBinner(wngrid=(upper + lower) / 2, wngrid_width=upper - lower)
 
     def manual_binning(self) -> None:
         """Performs the calculation of bin edges when none are present."""

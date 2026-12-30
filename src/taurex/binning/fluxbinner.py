@@ -300,7 +300,7 @@ class FluxBinner(Binner):
 
         if self._bin_widths is None:
             self._bin_widths = compute_bin_edges(self._bin_centers)[-1]
-        elif hasattr(self._bin_widths, "__len__"):
+        elif np.ndim(self._bin_widths) > 0:
             if len(self._bin_widths) != len(self._bin_centers):
                 raise ValueError(
                     f"w{'nl'[self._in_wl]}grid_width should be a scalar or\

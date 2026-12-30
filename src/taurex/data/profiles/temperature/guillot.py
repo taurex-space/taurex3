@@ -191,7 +191,7 @@ class Guillot2010(TemperatureProfile):
         param_name="T_int_guillot",
         param_latex="$T^{g}_{int}$",
         default_fit=False,
-        default_bounds=[0.0, 1.0],
+        default_bounds=[0.0, 1000.0],
     )
     def internalTemperature(self) -> float:  # noqa: N802
         """Internal temperature parameter."""

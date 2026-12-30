@@ -93,13 +93,12 @@ class LightCurveModel(ForwardModel):
 
     def _load_ldcoeff(self) -> None:
         """Load limb-darkening coefficients"""
-        self.ld_coeff_file = np.array([])
+        self.ld_coeff_file = np.empty((0, 4))
         for i in self._instruments:
-            self.ld_coeff_file = np.append(
-                self.ld_coeff_file, self.lc_data[i.instrumentName]["ld_coeff"]
-            ).reshape(-1, 4)
-        if np.shape(self.ld_coeff_file)[1] == 4:
-            raise ValueError("please use 4 ldcoeff law.")
+            ld = np.atleast_2d(self.lc_data[i.instrumentName]["ld_coeff"])
+            if ld.shape[1] != 4:
+                raise ValueError("please use 4 ldcoeff law.")
+            self.ld_coeff_file = np.vstack((self.ld_coeff_file, ld))
 
     def _load_instruments(self, instruments: t.Sequence[InstrumentType]) -> None:
         """Load instruments from lightcurve data."""
@@ -345,7 +344,6 @@ class LightCurveModel(ForwardModel):
             if isinstance(self._forward_model, TransmissionModel):
                 self.debug("Using Transit")
                 transit_light_curve = plc.transit(
-                    "claret",
                     ldcoeff[n],
                     sqrt_model[n],
                     period,
@@ -355,6 +353,7 @@ class LightCurveModel(ForwardModel):
                     periastron,
                     mid_time,
                     time_array,
+                    method="claret",
                 )
                 result.append(transit_light_curve * Nfactor[n])
             elif isinstance(self._forward_model, EmissionModel):
@@ -364,10 +363,10 @@ class LightCurveModel(ForwardModel):
                     / self._forward_model.star.radius
                 )
                 self.debug("rp_over_rs %s", rp_over_rs)
-                self.debug("fp_over_fs %s", sqrt_model)
+                self.debug("fp_over_fs %s", model)
 
                 eclipse_light_curve = plc.eclipse(
-                    sqrt_model[n],
+                    model[n],
                     rp_over_rs,
                     period,
                     sma_over_rs,
