@@ -317,9 +317,40 @@ class HitranCIA(CIA):
 
 
         """
+        self.merge_overlapping_bands()
         for wn_obj in self._wn_dict.values():
             wn_obj.sortTempSigma()
             wn_obj.fill_temperature(temperature)
+
+    def merge_overlapping_bands(self) -> None:
+        """Merge bands whose spectral range changes with temperature.
+
+        HITRAN lists the same band with a different range at different
+        temperatures. These are one band for the temperature interpolation.
+        """
+        bands = sorted(self._wn_dict.values(), key=lambda band: band.wn.min())
+        groups = []
+        for band in bands:
+            if groups and band.wn.min() < max(b.wn.max() for b in groups[-1]):
+                groups[-1].append(band)
+            else:
+                groups.append([band])
+
+        self._wn_dict = {}
+        for group in groups:
+            merged = group[0]
+            if len(group) > 1:
+                wn = np.unique(np.concatenate([band.wn for band in group]))
+                merged = HitranCiaGrid(wn[0], wn[-1])
+                merged.wn = wn
+                sigmas = {}
+                for band in group:
+                    for temp, sigma in band.Tsigma:
+                        new = np.interp(wn, band.wn, sigma, left=0.0, right=0.0)
+                        sigmas[temp] = np.maximum(sigmas.get(temp, 0.0), new)
+                for temp, sigma in sigmas.items():
+                    merged.add_temperature(temp, sigma)
+            self._wn_dict[hashwn(merged.wn[0], merged.wn[-1])] = merged
 
     def compute_final_grid(self) -> None:
         """Build the final wavenumber grid.

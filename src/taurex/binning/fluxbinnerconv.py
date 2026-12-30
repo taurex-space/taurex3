@@ -362,6 +362,15 @@ class FluxBinnerConv(Binner):
 
         return merged_wlgrid, merged_spectrum, merged_error, merged_widths
 
+    @property
+    def model_wngrid(self) -> npt.NDArray[np.float64]:
+        """Wavenumbers the model must cover, including the convolution padding."""
+        grids = [10000.0 / self._wlgrid]
+        grids += [
+            fb._bin_centers[[0, -1]] for fb in self._grid_fbs or [] if fb is not None
+        ]
+        return np.sort(np.concatenate(grids))
+
     def bindown_old(
         self,
         wngrid: npt.NDArray[np.float64],

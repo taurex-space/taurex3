@@ -656,7 +656,8 @@ class Optimizer(Logger, Citable):
         from taurex.exceptions import InvalidModelException
 
         # self.update_model(fit_params)
-        obs_bins = self._observed.wavenumberGrid
+        # Binners that convolve need the model beyond the observed range
+        obs_bins = getattr(self._binner, "model_wngrid", self._observed.wavenumberGrid)
         # binner = self._observed.create_binner() ## remove to allow fit and
         # avoid reloading instrumnet LSF.
         try:

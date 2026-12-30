@@ -1,5 +1,6 @@
 """General utility functions."""
 
+import pathlib
 import re
 import typing as t
 
@@ -1057,6 +1058,18 @@ def compute_dz(altitude: npt.NDArray) -> npt.NDArray:
     dz[-1] = altitude[-1] - altitude[-2]
 
     return dz
+
+
+def glob_paths(paths, *patterns: str) -> t.List[pathlib.Path]:
+    """Find files matching any pattern in one path or a list of paths."""
+    if isinstance(paths, (str, bytes, pathlib.Path)):
+        paths = [paths]
+    return [
+        found
+        for path in paths
+        for pattern in patterns
+        for found in pathlib.Path(path).glob(pattern)
+    ]
 
 
 def has_duplicates(arr: npt.ArrayLike) -> bool:

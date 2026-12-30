@@ -30,14 +30,14 @@ class PickleKTable(KTable, InterpolatingOpacity):
         import pathlib
 
         from taurex.cache import GlobalCache
+        from taurex.util import glob_paths
         from taurex.util import sanitize_molecule_string
 
         path = GlobalCache()["ktable_path"]
         if path is None:
             return []
-        path = pathlib.Path(path)
 
-        files = path.glob("*.pickle")
+        files = glob_paths(path, "*.pickle")
 
         discovery = []
 

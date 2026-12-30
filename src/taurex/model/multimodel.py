@@ -932,7 +932,7 @@ class EmissionModelRadiusScale(EmissionModel):
             _tau = layer_tau_calc - dtau_calc
             tau[layer] += _tau if isinstance(_tau, float) else _tau[0]
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     def evaluate_emission(
         self, wngrid: npt.NDArray[np.float64], return_contrib: bool
@@ -1028,7 +1028,7 @@ class EmissionModelRadiusScale(EmissionModel):
             np.exp(-dtau * _mu, out=self._cached_exp_mu2)
             intensity += planck * (self._cached_exp_mu - self._cached_exp_mu2)
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     @classmethod
     def input_keywords(cls) -> t.Tuple[str, ...]:

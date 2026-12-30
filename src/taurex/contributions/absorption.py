@@ -271,7 +271,8 @@ class AbsorptionContribution(Contribution):
         # All gases are summed into one accumulator so only a single
         # (nlayers, ngrid) array is ever live, regardless of how many
         # molecules are active.
-        sigma_xsec = _out
+        # The caller's buffer is (layer, wavenumber); k-tables need a g axis too.
+        sigma_xsec = None if self._use_ktables else _out
 
         for gas in model.chemistry.activeGases:
             # self._total_contrib[...] =0.0

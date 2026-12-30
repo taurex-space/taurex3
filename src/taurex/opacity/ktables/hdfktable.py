@@ -8,6 +8,7 @@ import numpy as np
 import numpy.typing as npt
 
 from taurex.types import PathLike
+from taurex.util import glob_paths
 from taurex.util import sanitize_molecule_string
 
 from ..interpolateopacity import InterpModeType
@@ -26,9 +27,8 @@ class HDF5KTable(KTable, InterpolatingOpacity):
         path = GlobalCache()["ktable_path"]
         if path is None:
             return []
-        path = pathlib.Path(path)
 
-        files = list(path.glob("*.h5")) + list(path.glob("*.hdf5"))
+        files = glob_paths(path, "*.h5", "*.hdf5")
 
         discovery = []
 

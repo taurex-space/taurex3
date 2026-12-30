@@ -14,6 +14,7 @@ from .util import decode_string_array
 from .util import ensure_string_utf8
 from .util import find_closest_pair
 from .util import get_molecular_weight
+from .util import glob_paths
 from .util import has_duplicates
 from .util import loadtxt2d
 from .util import mass
@@ -64,6 +65,7 @@ __all__ = [
     "conversion_factor",
     "convert_to_unit_value",
     "compute_dz",
+    "glob_paths",
     "has_duplicates",
     "find_closest_pair",
     "ensure_string_utf8",

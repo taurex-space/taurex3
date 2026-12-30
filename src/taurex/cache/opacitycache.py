@@ -157,7 +157,7 @@ class OpacityCache(Singleton):
             Number of wavenumber points.
 
         """
-        GlobalCache()["radius_grid"] = wn_start, wn_end, wn_points
+        GlobalCache()["radis_grid"] = wn_start, wn_end, wn_points
 
         self.clear_cache()
 

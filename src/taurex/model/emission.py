@@ -47,7 +47,7 @@ def contribute_ktau_emission_numpy(
     _sigma = sigma[start_k + layer : end_k + layer, :, :]
 
     # einsum avoids the (k, ngrid, ngauss) intermediate from broadcasting
-    return np.einsum("kig,k,k->i", _sigma, _path, _density)
+    return np.einsum("kig,k,k->ig", _sigma, _path, _density)
 
 
 def contribute_ktau_emission_numba(
@@ -531,7 +531,7 @@ class EmissionModel(OneDForwardModel):
                 del contrib.sigma_xsec
                 contrib.sigma_xsec = None
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     @property
     def usingKTables(self) -> bool:  # noqa: N802
@@ -690,7 +690,7 @@ class EmissionModel(OneDForwardModel):
                 del contrib.sigma_xsec
                 contrib.sigma_xsec = None
 
-        return intensity, _mu, _w, tau
+        return intensity, _mu, _w, tau.copy()
 
     def path_integral(
         self, wngrid: npt.NDArray[np.float64], return_contrib: bool

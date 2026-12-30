@@ -40,9 +40,9 @@ class HDF5Opacity(InterpolatingOpacity):
         if path is None:
             return []
 
-        path = pathlib.Path(path)
+        from taurex.util import glob_paths
 
-        file_list = list(path.glob("*.h5")) + list(path.glob("*.hdf5"))
+        file_list = glob_paths(path, "*.h5", "*.hdf5")
 
         discovery = []
 
