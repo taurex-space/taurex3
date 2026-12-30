@@ -69,11 +69,9 @@ class TemperatureArray(TemperatureProfile):
         if self._p_profile is None:
             if self._tp_profile.shape[0] == self.nlayers:
                 return self._tp_profile
-            interp_temp = np.linspace(1.0, 0.0, self._tp_profile.shape[0])
-            interp_array = np.linspace(1.0, 0.0, self.nlayers)
-            return np.interp(
-                interp_array[::-1], interp_temp[::-1], self._tp_profile[::-1]
-            )
+            interp_temp = np.linspace(0.0, 1.0, self._tp_profile.shape[0])
+            interp_array = np.linspace(0.0, 1.0, self.nlayers)
+            return np.interp(interp_array, interp_temp, self._tp_profile)
         else:
             interp_array = np.log10(self.pressure_profile)
             return self._func(interp_array)
@@ -82,7 +80,9 @@ class TemperatureArray(TemperatureProfile):
         """Write temperature profile to output."""
         temperature = super().write(output)
 
-        temperature.write_scalar("tp_array", self._tp_profile)
+        temperature.write_array("tp_array", self._tp_profile)
+        if self._p_profile is not None:
+            temperature.write_array("p_points", self._p_profile)
 
         return temperature
 

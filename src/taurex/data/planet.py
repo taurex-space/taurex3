@@ -528,7 +528,7 @@ class Earth(Planet):
 
     def __init__(self):
         """Initialise earth."""
-        Planet.__init__(self, 5.972e24, 6371000)
+        Planet.__init__(self, 5.972e24 * u.kg, 6371000 * u.m)
 
     @classmethod
     def input_keywords(cls) -> t.Tuple[str, ...]:
@@ -547,9 +547,10 @@ class Mars(Planet):
         mass = (0.107 * u.M_earth).to(u.jupiterMass)
         distance = 1.524
         Planet.__init__(
-            mass=mass.value,
-            radius=radius.value,
-            distance=distance,
+            self,
+            planet_mass=mass.value,
+            planet_radius=radius.value,
+            planet_sma=distance,
         )
 
     @classmethod

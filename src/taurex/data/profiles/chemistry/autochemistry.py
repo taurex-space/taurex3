@@ -127,7 +127,7 @@ class AutoChemistry(Chemistry):
             raise ValueError("No mix profile computed.")
 
         if self._active_mask is None:
-            return None
+            return self.mixProfile[:0]
 
         return self.mixProfile[self._active_mask]
 
@@ -145,5 +145,5 @@ class AutoChemistry(Chemistry):
         if self.mixProfile is None:
             raise Exception("No mix profile computed.")
         if self._inactive_mask is None:
-            return None
+            return self.mixProfile[:0]
         return self.mixProfile[self._inactive_mask]

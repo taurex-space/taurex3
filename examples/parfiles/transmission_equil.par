@@ -12,7 +12,7 @@ profile_type = npoint
 T_surface = 1500
 T_top = 1000
 temperature_points = 1200,
-pressure_points = 1e0
+pressure_points = 1e0,
 
 [Planet]
 planet_type = simple

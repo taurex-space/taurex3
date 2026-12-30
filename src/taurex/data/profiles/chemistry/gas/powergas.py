@@ -276,7 +276,7 @@ class PowerGas(Gas):
 
         """
         a_coeff = np.array([1.0, 2.0, 1.6, 1.5, 0.6, 0.6, 0.6])
-        b_coeff = np.array([2.41, 4.83, 5.94, 5.4, -0.14, 1.89, 1.28]) * 1e-4
+        b_coeff = np.array([2.41, 4.83, 5.94, 5.4, -0.14, 1.89, 1.28]) * 1e4
         g_coeff = np.array([6.5, 15.9, 23.0, 23.8, 7.7, 12.2, 12.7])
         big_a_coeff = np.power(10, np.array([-0.1, -3.3, -7.1, -9.2, -8.3, -5.5, -7.1]))
         if molecule_name in KNOWN_MOLECULES:
@@ -367,10 +367,16 @@ class PowerGas(Gas):
     def write(self, output: OutputGroup) -> OutputGroup:
         """Write the gas profile to output."""
         gas_entry = super().write(output)
-        gas_entry.write_scalar("alpha", self.alpha)
-        gas_entry.write_scalar("mix_ratio_surface", self.mixRatioSurface)
-        gas_entry.write_scalar("beta", self.beta)
-        gas_entry.write_scalar("gamma", self.gamma)
+        gas_entry.write_string("profile_type", self._profile_type)
+        for name, value in (
+            ("alpha", self.alpha),
+            ("mix_ratio_surface", self.mixRatioSurface),
+            ("beta", self.beta),
+            ("gamma", self.gamma),
+        ):
+            # None means "use the tabulated coefficient"
+            if value is not None:
+                gas_entry.write_scalar(name, value)
 
         return gas_entry
 
